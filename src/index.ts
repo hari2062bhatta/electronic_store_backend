@@ -3,7 +3,9 @@ import dotenv from "dotenv";
 import connection from "./config/database.js"
 import userRouter from "./routes/user.routes.js"
 import cookieParser from "cookie-parser"
+import chatRouter from "../src/routes/user.routes.js"
 import cors from "cors"
+import productRouter from "./routes/product.routes.js";
 dotenv.config();
 const port = process.env.PORT || 5000;
 const app = express();
@@ -19,6 +21,8 @@ app.get("/",(req,res)=>{
 })
 
 app.use("/api/user",userRouter)
+app.use("/api/chat",chatRouter)
+app.use("/api/product",productRouter)
 const startServer = async () => {
   try {
     await connection();
