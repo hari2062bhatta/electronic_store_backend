@@ -73,7 +73,7 @@ export const loginUser = async (req: Request, res: Response) => {
       const access_token = await jwt.sign(
         { _id: user._id.toString(), role: user.role },
         secret,
-        { expiresIn: "5m" },
+        { expiresIn: "1d" },
       );
       const refresh_token = await jwt.sign(
         {
@@ -81,15 +81,15 @@ export const loginUser = async (req: Request, res: Response) => {
           role: user.role,
         },
         secret,
-        { expiresIn: "1h" },
+        { expiresIn: "7d" },
       );
       res.cookie("access_token", access_token, {
         httpOnly: true,
-        maxAge: 5 * 60 * 1000,
+        maxAge: 24*60 * 60 * 1000,
       });
       res.cookie("refresh_token", refresh_token, {
         httpOnly: true,
-        maxAge: 60 * 60 * 1000,
+        maxAge: 7*24*60 * 60 * 1000,
       });
 
       res

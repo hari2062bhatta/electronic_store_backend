@@ -1,0 +1,30 @@
+import express from "express"
+import { addCart, removeCart, updateCart, viewCart } from "../controllers/cart.controller.js";
+import authMiddlewares from "../middleware/authMiddlewares.js";
+
+const cartRouter=express.Router()
+
+
+// cartRouter.post("/addcart/:productId",authMiddlewares, addCart)
+cartRouter.post("/addcart/:productId", authMiddlewares, addCart);
+cartRouter.get("/viewcart",authMiddlewares,viewCart)
+cartRouter.delete("/removecart/:_id",removeCart)
+cartRouter.put("/updatecart/:_id/:type",authMiddlewares,updateCart)
+
+export default cartRouter;
+// import express from "express";
+
+// const cartRouter = express.Router();
+
+// console.log("CART ROUTER LOADED");
+
+// cartRouter.get("/view", (req, res) => {
+//   console.log("CART VIEW ACCESSED");
+
+//   res.status(200).json({
+//     success: true,
+//     message: "Cart route working",
+//   });
+// });
+
+// export default cartRouter;

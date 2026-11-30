@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from "express";
 import dotenv from "dotenv";
 import jwt from "jsonwebtoken";
-import type { User } from "../types/user.types.js";
+// import type { User } from "../types/user.types.js";
 dotenv.config();
 
 const authMiddlewares = (req: Request, res: Response, next: NextFunction) => {
@@ -39,13 +39,13 @@ const authMiddlewares = (req: Request, res: Response, next: NextFunction) => {
       });
     }
 
-    const user: User = {
+    const user = {
       _id: decoded._id,
       role: decoded.role,
     };
 
     req.user = user;
-
+    console.log("every thing okay ")
     next();
   } catch (err) {
     return res.status(406).json({
