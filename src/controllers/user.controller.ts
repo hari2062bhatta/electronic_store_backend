@@ -1,4 +1,5 @@
 import User from "../models/user.models.js";
+// import GlobalError from '../utils/GlobalError.js'
 import bcrypt from "bcrypt";
 import { Request, Response } from "express";
 import dotenv from "dotenv";
@@ -73,7 +74,7 @@ export const loginUser = async (req: Request, res: Response) => {
       const access_token = await jwt.sign(
         { _id: user._id.toString(), role: user.role },
         secret,
-        { expiresIn: "1d" },
+        { expiresIn: "60s" },
       );
       const refresh_token = await jwt.sign(
         {
@@ -85,7 +86,7 @@ export const loginUser = async (req: Request, res: Response) => {
       );
       res.cookie("access_token", access_token, {
         httpOnly: true,
-        maxAge: 24*60 * 60 * 1000,
+        maxAge: 60 * 1000,
       });
       res.cookie("refresh_token", refresh_token, {
         httpOnly: true,
@@ -100,6 +101,7 @@ export const loginUser = async (req: Request, res: Response) => {
     }
   } catch (err) {
     res.status(500).json({ success: false, message: "server error " });
+    // res.status(500).json(new GlobalError(500,"server error "));
   }
 };
 
@@ -110,4 +112,93 @@ export const viewUser = async (req: Request, res: Response) => {
   } catch (err) {
     res.status(500).json({ success: false, message: "server error " });
   }
+};
+
+export const profile=async(req:Request,res:Response)=>{
+
+try{
+  const response=await User.findOne({_id:req.user?._id}).select('-password')
+  if(response){
+    res.status(200).json({success:true,message:"user already authenticated",data:response})
+  }
+  else{
+    res.status(400).json({success:false,message:"login first"})
+  }
+
+}
+catch(err){
+  res.status(500).json({success:false,messasge:"internal server error "})
+
+}
+
+}
+
+
+export const logout=(req:Request,res:Response)=>{
+
+  try{
+    res.clearCookie("access_token")
+    res.clearCookie("refresh_token")
+    res.status(200).json({success:true,message:"logout successfully "})
+
+  }
+  catch(err){
+    res.status(200).json({success:false,message:"some error "})
+
+  }
+}
+
+
+
+export const refreshToken = async (req: Request, res: Response) => {
+    try {
+        const token = req.cookies.refresh_token;
+
+        if (!token) {
+            return res.status(401).json({
+                success: false,
+                message: "Login first"
+            });
+        }
+
+        if (!process.env.JWT_SECRET) {
+            return res.status(500).json({
+                success: false,
+                message: "JWT secret unavailable"
+            });
+        }
+
+        const verifyToken = jwt.verify(token, process.env.JWT_SECRET);
+
+        if (typeof verifyToken === "string") {
+            return res.status(401).json({
+                success: false,
+                message: "Invalid token"
+            });
+        }
+
+        const access_token = jwt.sign(
+            { _id: verifyToken._id,role:verifyToken.role },
+            process.env.JWT_SECRET,
+            { expiresIn: "60s" }
+        );
+
+        res.cookie("access_token", access_token, {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === "production",
+            sameSite: "strict",
+            maxAge:  60 * 1000
+        });
+
+        return res.status(200).json({
+            success: true,
+            message: "Access token generated successfully"
+        });
+
+    } catch (error) {
+        return res.status(401).json({
+            success: false,
+            message: "Invalid or expired refresh token"
+        });
+    }
 };
