@@ -1,7 +1,7 @@
 import User from "../models/user.models.js";
 // import GlobalError from '../utils/GlobalError.js'
 import bcrypt from "bcrypt";
-import { Request, Response } from "express";
+import { Request, RequestHandler, Response } from "express";
 import dotenv from "dotenv";
 import jwt from "jsonwebtoken";
 dotenv.config();
@@ -58,7 +58,7 @@ export const loginUser = async (req: Request, res: Response) => {
     const user = await User.findOne({ email });
     if (!user) {
       return res
-        .status(404)
+        .status(401)
         .json({ success: false, message: "user not found " });
     }
 
@@ -74,7 +74,7 @@ export const loginUser = async (req: Request, res: Response) => {
       const access_token = await jwt.sign(
         { _id: user._id.toString(), role: user.role },
         secret,
-        { expiresIn: "60s" },
+        { expiresIn: "30s" },
       );
       const refresh_token = await jwt.sign(
         {
@@ -86,7 +86,7 @@ export const loginUser = async (req: Request, res: Response) => {
       );
       res.cookie("access_token", access_token, {
         httpOnly: true,
-        maxAge: 60 * 1000,
+        maxAge: 30 * 1000,
       });
       res.cookie("refresh_token", refresh_token, {
         httpOnly: true,
@@ -153,7 +153,6 @@ export const logout=(req:Request,res:Response)=>{
 export const refreshToken = async (req: Request, res: Response) => {
     try {
         const token = req.cookies.refresh_token;
-
         if (!token) {
             return res.status(401).json({
                 success: false,
@@ -180,14 +179,14 @@ export const refreshToken = async (req: Request, res: Response) => {
         const access_token = jwt.sign(
             { _id: verifyToken._id,role:verifyToken.role },
             process.env.JWT_SECRET,
-            { expiresIn: "60s" }
+            { expiresIn: "30s" }
         );
 
         res.cookie("access_token", access_token, {
             httpOnly: true,
             secure: process.env.NODE_ENV === "production",
             sameSite: "strict",
-            maxAge:  60 * 1000
+            maxAge:  30 * 1000
         });
 
         return res.status(200).json({
@@ -201,4 +200,64 @@ export const refreshToken = async (req: Request, res: Response) => {
             message: "Invalid or expired refresh token"
         });
     }
+};
+
+
+export const deleteUser:RequestHandler<{id:string}>=async(req:Request,res:Response)=>{
+const {id}=req.params
+  try{
+      const response =await User.findByIdAndDelete(id)
+      res.status(200).json({success:true,message:"user deleted successfully"})
+  }
+  catch(err){
+res.status(500).json({success:false,message:"some internal error "})
+  }
+
+}
+
+
+interface UpdateUserBody {
+  fullName?: string;
+  age?: number;
+  email?: string;
+  role?: string;
+}
+
+export const updateUser: RequestHandler<
+  { id: string },
+  {},
+  UpdateUserBody
+> = async (req, res) => {
+  const { id } = req.params;
+
+  try {
+    const response = await User.findByIdAndUpdate(
+      id,
+      req.body,
+      {
+        new: true,
+        runValidators: true
+      }
+    );
+
+    if (!response) {
+      res.status(404).json({
+        success: false,
+        message: "User not found"
+      });
+      return;
+    }
+
+    res.status(200).json({
+      success: true,
+      message: "User updated successfully",
+      data: response
+    });
+
+  } catch (err) {
+    res.status(500).json({
+      success: false,
+      message: "Some internal error"
+    });
+  }
 };

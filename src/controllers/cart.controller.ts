@@ -114,11 +114,11 @@ export const updateCart:RequestHandler<{type:string,_id:string}> = async (req:Re
 interface RemoveParams {
   _id: string;
 }
-export const removeCart = async (req: Request<RemoveParams>, res: Response) => {
+export const removeCart:RequestHandler<{_id:string}> = async (req: Request, res: Response) => {
   const id = req.params._id;
   console.log(id);
   try {
-    const response = await Cart.findByIdAndDelete(id);
+    const response = await Cart.findOneAndDelete({_id:id,user:req.user?._id});
     if (response) {
       res
         .status(200)
