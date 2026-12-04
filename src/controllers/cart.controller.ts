@@ -8,6 +8,9 @@ export const addCart: RequestHandler<{ productId: string }> = async (
 ) => {
   try {
     const productId = req.params.productId;
+    if(!productId){
+      return res.status(400).json({success:false,message:"invalid product"})
+    }
     const isAlready = await Cart.findOne({ "items.product": productId });
     if (isAlready) {
       return res.status(409).json({ success: false, message: "already added" });
@@ -43,7 +46,7 @@ export const viewCart = async (req: Request, res: Response) => {
     res.status(200).json({ success: true, data: response });
   } catch (err) {
     console.log(err);
-    res.status(500).json({ success: false, message: "internal server errror" });
+    res.status(500).json({ success: false, message: "internal server errror",err });
   }
 };
 
@@ -130,3 +133,14 @@ export const removeCart:RequestHandler<{_id:string}> = async (req: Request, res:
     res.status(500).json({ success: false, message: err });
   }
 };
+
+
+export const removeAllCarts=async (req:Request,res:Response)=>{
+  try{
+    const response=await Cart.deleteMany({user:req.user._id})
+    res.status(200).json({success:true,message:"clear cart"})
+  }
+  catch(err){
+    
+  }
+}

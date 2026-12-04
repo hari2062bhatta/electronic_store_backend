@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
+import { IPayment } from "../types/payment.types.js";
 
-const paymentSchema = new mongoose.Schema(
+const paymentSchema = new mongoose.Schema<IPayment>(
   {
     user: {
       type: mongoose.Schema.Types.ObjectId,
@@ -8,14 +9,14 @@ const paymentSchema = new mongoose.Schema(
       required: true,
     },
 
-    items: [
+    carts: [
       {
         product: {
           type: mongoose.Schema.Types.ObjectId,
           ref: "Product",
           required: true,
         },
-        quantity: {
+        qty: {
           type: Number,
           required: true,
         },
@@ -33,16 +34,16 @@ const paymentSchema = new mongoose.Schema(
 
     paymentMethod: {
       type: String,
-      enum: ["esewa", "khalti", "cod"],
+      enum: ["esewa", "khalti", "others"],
       required: true,
+      default:"esewa"
     },
 
     paymentStatus: {
       type: String,
-      enum: ["pending", "completed", "failed", "refunded"],
+      enum: ["pending", "success", "failed"],
       default: "pending",
     },
-
 
     orderStatus: {
       type: String,
@@ -55,6 +56,6 @@ const paymentSchema = new mongoose.Schema(
   }
 );
 
-const Payment = mongoose.model("Payment", paymentSchema);
+const Payment = mongoose.model<IPayment>("Payment", paymentSchema);
 
 export default Payment;

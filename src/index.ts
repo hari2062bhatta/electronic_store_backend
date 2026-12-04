@@ -7,6 +7,7 @@ import cookieParser from "cookie-parser";
 import cors from "cors";
 import productRouter from "./routes/product.routes.js";
 import cartRouter from "./routes/cart.routes.js";
+import paymentRouter from "./routes/payment.routes.js";
 
 
 dotenv.config();
@@ -47,17 +48,9 @@ app.get("/server-check", (req, res) => {
 app.use("/api/user", userRouter);
 app.use("/api/product", productRouter);
 app.use("/api/cart", cartRouter);
+app.use("/api/payment",paymentRouter)
 
 
-// 404 handler
-app.use((req, res) => {
-  console.log("ROUTE NOT FOUND:", req.originalUrl);
-
-  res.status(404).json({
-    success: false,
-    message: `Route not found: ${req.method} ${req.originalUrl}`,
-  });
-});
 
 const startServer = async () => {
   try {

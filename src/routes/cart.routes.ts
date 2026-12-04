@@ -1,5 +1,5 @@
 import express from "express"
-import { addCart, removeCart, updateCart, viewCart } from "../controllers/cart.controller.js";
+import { addCart, removeAllCarts, removeCart, updateCart, viewCart } from "../controllers/cart.controller.js";
 import authMiddlewares from "../middleware/authMiddlewares.js";
 import roleMiddlewares from "../middleware/roleMiddlewares.js";
 
@@ -11,7 +11,7 @@ cartRouter.post("/addcart/:productId", authMiddlewares, addCart);
 cartRouter.get("/viewcart",authMiddlewares,viewCart)
 cartRouter.delete("/removecart/:_id",authMiddlewares,removeCart)
 cartRouter.put("/updatecart/:_id/:type",authMiddlewares,updateCart)
-
+cartRouter.delete("/deleteallcarts",authMiddlewares,removeAllCarts)
 export default cartRouter;
 // import express from "express";
 
